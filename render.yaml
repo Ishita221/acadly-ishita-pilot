@@ -1,0 +1,57 @@
+services:
+  - type: web
+    name: acadly-ishita-srimali
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 24
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CROSS_SITE_COOKIE
+        value: "false"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite
+      - key: CHAT_ENCRYPTION_KEY
+        generateValue: true
+      - key: CHAT_ENCRYPTION_KEY_ID
+        value: v1
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: acadly-ishita-cache
+          property: connectionString
+      - key: MONGO_POOL_SIZE
+        value: "50"
+      - key: AI_DAILY_LIMIT
+        value: "10"
+      - key: AI_GLOBAL_RPM
+        value: "10"
+      - key: AKTU_SYNC_ENABLED
+        value: "true"
+      - key: AKTU_SYNC_INTERVAL_SECONDS
+        value: "3600"
+      - key: HIDE_SAMPLE_NOTICES
+        value: "true"
+
+      - key: PILOT_MODE
+        value: "true"
+      - key: MAX_REGISTERED_USERS
+        value: "100"
+      - key: AUTO_PREPARE_DATABASE
+        value: "true"
+  - type: keyvalue
+    name: acadly-ishita-cache
+    plan: free
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
