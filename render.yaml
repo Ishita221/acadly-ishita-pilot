@@ -4,7 +4,7 @@ services:
     runtime: node
     region: singapore
     plan: free
-    buildCommand: npm ci && npm run build
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
@@ -52,6 +52,7 @@ services:
         value: "true"
   - type: keyvalue
     name: acadly-ishita-cache
+    region: singapore
     plan: free
     ipAllowList: []
     maxmemoryPolicy: noeviction
