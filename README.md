@@ -8,7 +8,7 @@ Acadly is a React/Vite student workspace backed by Express, MongoDB and Redis/Va
 
 The application runs locally with a real MongoDB development database. Gemini was successfully tested against `gemini-3.1-flash-lite` using the owner's server-side key. The official AKTU circular listing was fetched successfully and 100 real circular records were imported. The app's signed-in interface and assistant were checked in the browser.
 
-**The public app is not live yet.** A free Atlas cluster named Acadly-Ishita and its database-scoped application user have been created. The free Render web service and private realtime cache are provisioned in Singapore; server secrets, database network access, and a healthy deployment still need verification. Support for 2,000 simultaneously active students has not been verified on cloud infrastructure. Do not represent this source package as an independently audited or capacity-certified production service.
+**The limited free pilot is live at https://acadly-ishita-srimali.onrender.com.** The Singapore Render web service and private realtime cache connect to the Acadly-Ishita Atlas cluster using a database-scoped user. Public registration, saved study data, context-aware Gemini replies, chat persistence, and authenticated API access have been checked. Support for 2,000 simultaneously active students has not been verified on cloud infrastructure. Do not represent this pilot as an independently audited or capacity-certified production service.
 
 ## Local setup
 
@@ -86,7 +86,7 @@ The command refuses to overwrite an existing account. It does not print credenti
 
 ## Deploy under Ishita's name
 
-Render has reserved `https://acadly-ishita-srimali.onrender.com` for the `acadly-ishita-srimali` service. This is a reserved hostname, not a verified working application link until deployment health and account flows pass.
+The working pilot URL is `https://acadly-ishita-srimali.onrender.com` for the `acadly-ishita-srimali` service. Free hosting may take 50 seconds or more to wake after inactivity.
 
 The free-pilot Render configuration serves the built React app and API from one origin, so a separate Vercel deployment is optional. It runs:
 
@@ -138,6 +138,8 @@ Before a public rollout targeting 2,000 active students, complete these gates:
 GitHub Actions configuration runs the build, integration tests and production-dependency audit. It has not been run on GitHub until the source is pushed to a connected repository.
 
 ## Free pilot limits
+
+The official AKTU server currently times out when contacted from Render Singapore. On an empty feed, the app can load 100 actual circular records packaged in `server/data/aktu-snapshot.json`, fetched directly from the permitted official source on November 14, 2026. The notification screen explicitly shows the snapshot fetch time and identifies it as a dated copy, not live synchronization. Failed source requests retry after five minutes while the service is awake. A successful live import supersedes this fallback; reviewed notices are preserved. Update the snapshot through the official adapter when needed, never by inventing notices or publication dates.
 
 The owner selected a limited free pilot. `PILOT_MODE=true` makes the testing status explicit in the interface. Email verification and delivery of password-recovery messages are optional during this pilot; email addresses are not treated as verified identity. AI still requires a signed-in account and is rate-limited, with a small fixed pilot enrollment cap. For a public production rollout, disable pilot mode and configure verification/recovery email delivery.
 
