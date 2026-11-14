@@ -732,6 +732,21 @@ h1 {
 .assistant-topline strong {
   font-size: 13px;
 }
+.assistant-profile-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px;
+  background: #f6f2fa;
+  border-bottom: 1px solid #e8dff0;
+  color: #604771;
+  font-size: 12px;
+}
+.assistant-profile-context p { margin: 5px 0; line-height: 1.6; overflow-wrap: anywhere; }
+.assistant-profile-context span { color: #756581; line-height: 1.6; }
+.assistant-profile-context a { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
 .large-spark {
   width: 78px;
   height: 78px;

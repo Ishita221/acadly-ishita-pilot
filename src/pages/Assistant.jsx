@@ -1,5 +1,6 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import {
   BookOpen,
@@ -19,7 +20,7 @@ import { api } from "../data.js";
 import { PageHeading } from "../components/ui.jsx";
 
 export function Assistant() {
-  const { demo, messages, setMessages, notify, mutate } = useApp();
+  const { demo, user, messages, setMessages, notify, mutate } = useApp();
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -96,6 +97,14 @@ export function Assistant() {
             <i />
             {configured ? "Gemini connected" : "Connection required"}
           </span>
+        </div>
+        <div className="assistant-profile-context">
+          <div>
+            <strong>Using your saved profile</strong>
+            <p>{user.university} · {user.course} · {user.branch} · Year {user.academicYear} · Semester {user.semester}</p>
+            <span>Your subjects, topic progress, and recent study sessions help personalize replies.</span>
+          </div>
+          <Link to="/settings">Update profile <ArrowUpRight size={14} /></Link>
         </div>
         <div className="chat-area">
           {!messages.length ? (

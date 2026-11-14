@@ -285,6 +285,9 @@ test("Gemini transport includes academic context and persists provider replies (
     assert.equal(r.body.reply, "A base case stops recursion.");
     const body = JSON.parse(captured.options.body);
     assert.match(body.systemInstruction.parts[0].text, /Computer Science/);
+    assert.match(body.systemInstruction.parts[0].text, /"academicYear":2/);
+    assert.match(body.systemInstruction.parts[0].text, /"semester":3/);
+    assert.equal(body.systemInstruction.parts[0].text.includes('bob@example.test'),false);
     assert.equal(
       body.contents.at(-1).parts[0].text,
       "Explain a recursive base case",
@@ -294,6 +297,14 @@ test("Gemini transport includes academic context and persists provider replies (
       "test-key-never-transmitted",
     );
     assert.equal((await bob.get("/api/chat")).body.length, 2);
+    const {email,password,...academicProfile}=profile;
+    await bob.put('/api/me').send({...academicProfile,academicYear:3,semester:5}).expect(200);
+    await bob.post('/api/chat').send({message:'Which semester am I in now?'}).expect(200);
+    const updatedPrompt=JSON.parse(captured.options.body).systemInstruction.parts[0].text;
+    assert.match(updatedPrompt,/"academicYear":3/);
+    assert.match(updatedPrompt,/"semester":5/);
+    assert.doesNotMatch(updatedPrompt,/"semester":3/);
+    await bob.put('/api/me').send(academicProfile).expect(200);
     const raw = await Conversation.findOne({
       owner: (await User.findOne({ email: "bob@example.test" }))._id,
     }).lean();
