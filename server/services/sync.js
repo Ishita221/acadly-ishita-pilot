@@ -56,7 +56,7 @@ export async function startUniversitySync({ redis, hub }) {
       );
       await hub?.publish({ type: "notices.changed" });
       console.log("Official AKTU circular import completed.");
-    } catch {
+    } catch (error) {
       await SystemStatus.updateOne(
         { key: "aktu-sync" },
         {
@@ -69,6 +69,7 @@ export async function startUniversitySync({ redis, hub }) {
       ).catch(() => {});
       console.error(
         "Official AKTU source import unavailable; retained existing notices.",
+        {name:error.name,code:error.cause?.code||error.code||"SOURCE_IMPORT_FAILED",message:String(error.message).slice(0,250)},
       );
     } finally {
       if (redis && locked)
