@@ -1,5 +1,5 @@
 import { Notification } from "../models.js";
-// Adapters must only fetch permitted official sources. No scraper or automatic sync is enabled.
+// Adapters must only fetch permitted official sources; the scheduler controls automatic imports.
 export class NotificationIngestionService {
   constructor(adapters = []) {
     this.adapters = adapters;

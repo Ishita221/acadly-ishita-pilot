@@ -200,6 +200,7 @@ export function createApp({
       sourceUrl: "https://aktu.ac.in/circulars.html",
       status: status?.value?.status || "not-checked",
       lastSuccessAt: status?.value?.lastSuccessAt || null,
+      cachedAt: status?.value?.cachedAt || null,
       intervalSeconds: Math.max(
         1800,
         Number(process.env.AKTU_SYNC_INTERVAL_SECONDS || 3600),

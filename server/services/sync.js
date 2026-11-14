@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import {readFile} from "node:fs/promises";
 import { SystemStatus, Notification } from "../models.js";
 import { NotificationIngestionService } from "./notifications.js";
 import { AktuPublicAdapter } from "./aktu.js";
@@ -58,16 +59,29 @@ export async function startUniversitySync({ redis, hub }) {
       await hub?.publish({ type: "notices.changed" });
       console.log("Official AKTU circular import completed.");
     } catch (error) {
+      // Bootstrap only an empty official feed. Never replace a successful live import with a packaged snapshot.
+      const savedStatus=await SystemStatus.findOne({key:"aktu-sync"}).lean().catch(()=>null);
+      let cachedAt=savedStatus?.value?.cachedAt||null;
+      try {
+        if(!savedStatus?.value?.lastSuccessAt && !await Notification.exists({externalId:/^aktu-public-circulars:/})) {
+          const snapshot=JSON.parse(await readFile(new URL("../data/aktu-snapshot.json",import.meta.url),"utf8"));
+          if(snapshot.source!=="https://erp.aktu.ac.in/Webpages/Public/Circular/frmCircularForWebsite.aspx"||!Number.isFinite(Date.parse(snapshot.fetchedAt)))throw Error("Invalid official snapshot metadata");
+          await new NotificationIngestionService([{id:"aktu-public-circulars",fetch:async()=>snapshot.records}]).sync();
+          cachedAt=snapshot.fetchedAt;
+        }
+      }catch{console.error("Official AKTU snapshot fallback unavailable.");}
       await SystemStatus.updateOne(
         { key: "aktu-sync" },
         {
           $set: {
             "value.status": "unavailable",
             "value.lastAttemptAt": new Date(),
+            "value.cachedAt":cachedAt,
           },
         },
         { upsert: true },
       ).catch(() => {});
+      await hub?.publish({type:"notices.changed"}).catch(()=>{});
       console.error(
         "Official AKTU source import unavailable; retained existing notices.",
         {name:error.name,code:error.cause?.code||error.code||"SOURCE_IMPORT_FAILED",message:String(error.message).slice(0,250)},

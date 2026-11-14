@@ -109,7 +109,9 @@ export function Notifications() {
                       "en-IN",
                     ) +
                     ". "
-                  : "Waiting for the first import. ") +
+                  : sourceStatus.cachedAt
+                    ? "Showing a verified official-source snapshot fetched on " + new Date(sourceStatus.cachedAt).toLocaleString("en-IN") + ". This is a dated copy, not live synchronization. "
+                    : "Waiting for the first import. ") +
                 (sourceStatus.status === "unavailable"
                   ? "The source is temporarily unavailable; showing previously imported notices. "
                   : "")
