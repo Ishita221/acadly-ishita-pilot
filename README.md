@@ -8,7 +8,7 @@ Acadly is a React/Vite student workspace backed by Express, MongoDB and Redis/Va
 
 The application runs locally with a real MongoDB development database. Gemini was successfully tested against `gemini-3.1-flash-lite` using the owner's server-side key. The official AKTU circular listing was fetched successfully and 100 real circular records were imported. The app's signed-in interface and assistant were checked in the browser.
 
-**A public web deployment has not been provisioned yet.** A free Atlas cluster named Acadly-Ishita and its database-scoped application user have been created. The owner chose a limited free pilot; Render hosting and its network connection still need to be finished. Support for 2,000 simultaneously active students has not been verified on cloud infrastructure. Do not represent this source package as an independently audited or capacity-certified production service.
+**The public app is not live yet.** A free Atlas cluster named Acadly-Ishita and its database-scoped application user have been created. The free Render web service and private realtime cache are provisioned in Singapore; server secrets, database network access, and a healthy deployment still need verification. Support for 2,000 simultaneously active students has not been verified on cloud infrastructure. Do not represent this source package as an independently audited or capacity-certified production service.
 
 ## Local setup
 
@@ -86,12 +86,12 @@ The command refuses to overwrite an existing account. It does not print credenti
 
 ## Deploy under Ishita's name
 
-The proposed Render service name in `render.yaml` is `acadly-ishita-srimali`; the actual hostname depends on availability and the provider response. A hostname has not been reserved or published.
+Render has reserved `https://acadly-ishita-srimali.onrender.com` for the `acadly-ishita-srimali` service. This is a reserved hostname, not a verified working application link until deployment health and account flows pass.
 
 The free-pilot Render configuration serves the built React app and API from one origin, so a separate Vercel deployment is optional. It runs:
 
 ```text
-Build: npm ci && npm run build
+Build: npm ci --include=dev && npm run build
 Start: npm start
 ```
 
