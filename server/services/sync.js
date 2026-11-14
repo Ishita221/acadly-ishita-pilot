@@ -16,10 +16,11 @@ export async function startUniversitySync({ redis, hub }) {
     let locked = !redis;
     try {
       const previous = await SystemStatus.findOne({ key: "aktu-sync" }).lean();
+      const retryAfter = previous?.value?.status === "unavailable" ? Math.min(interval, 5 * 60 * 1000) : interval;
       if (
         previous?.value?.lastAttemptAt &&
         Date.now() - new Date(previous.value.lastAttemptAt).getTime() <
-          interval - 1000
+          retryAfter - 1000
       )
         return;
       if (redis)
