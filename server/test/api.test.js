@@ -69,6 +69,19 @@ test("duplicate accounts and incorrect passwords fail", async () => {
     .send({ email: profile.email, password: "incorrect" })
     .expect(401);
 });
+test('personal export requires login and never exposes another account or authentication secrets',async()=>{
+ await request(app).get('/api/account/export').expect(401);
+ const r=await bob.get('/api/account/export').buffer(true).parse((res,done)=>{
+  let text='';res.setEncoding('utf8');res.on('data',chunk=>text+=chunk);res.on('end',()=>done(null,text));res.on('error',done);
+ }).expect(200);
+ r.text=r.body;
+ const records=r.text.trim().split('\n').map(line=>JSON.parse(line));
+ assert.equal(records[0].data.format,'acadly-personal-export');
+ assert.equal(records.find(r=>r.type==='profile').data.email,'bob@example.test');
+ assert.equal(r.text.includes('alice@example.test'),false);
+ assert.equal(r.text.includes('passwordHash'),false);
+ assert.equal(r.text.includes('sessionVersion'),false);
+});
 test("subjects and topics persist with strict ownership", async () => {
   const r = await alice
     .post("/api/subjects")
@@ -320,6 +333,24 @@ test("Gemini transport includes academic context and persists provider replies (
     globalThis.fetch = originalFetch;
     process.env.GEMINI_API_KEY = "";
   }
+});
+test('offline recovery codes require reauthentication, rotate, work once and revoke sessions',async()=>{
+ const student=request.agent(app),account={...profile,email:'recovery@example.test'};
+ await student.post('/api/auth/register').send(account).expect(201);
+ await student.post('/api/auth/recovery-code').send({password:'wrong-password'}).expect(403);
+ const first=await student.post('/api/auth/recovery-code').send({password:profile.password}).expect(200);
+ const second=await student.post('/api/auth/recovery-code').send({password:profile.password}).expect(200);
+ assert.notEqual(first.body.code,second.body.code);
+ const raw=await User.findOne({email:account.email}).select('+recoveryCodeHash');
+ assert.notEqual(raw.recoveryCodeHash,second.body.code);
+ assert.equal((await student.get('/api/me')).body.recoveryCodeHash,undefined);
+ const reset={email:account.email,password:'ChangedStudyPassword123!',code:first.body.code};
+ await request(app).post('/api/auth/recover-password').send(reset).expect(400);
+ reset.code=second.body.code;
+ await request(app).post('/api/auth/recover-password').send(reset).expect(200);
+ await student.get('/api/me').expect(401);
+ await request(app).post('/api/auth/recover-password').send(reset).expect(400);
+ await student.post('/api/auth/login').send({email:account.email,password:reset.password}).expect(200);
 });
 test("chat encryption rejects tampering and cross-student ciphertext reuse", () => {
   const encrypted = encryptMessages("student-a", [

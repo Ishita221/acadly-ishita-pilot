@@ -21,6 +21,7 @@ import { PageHeading, Empty } from "../components/ui.jsx";
 import { WeeklyChart } from "../components/WeeklyChart.jsx";
 import { StudyIllustration } from "../components/StudyIllustration.jsx";
 import { NoticeRow } from "../components/NoticeRow.jsx";
+import {LearningOrbit} from '../components/MotionScene.jsx';
 
 export function Dashboard() {
   const {
@@ -70,11 +71,11 @@ export function Dashboard() {
       </PageHeading>
       <section className="welcome-banner">
         <div>
-          <span className="caps">YOUR SPACE TO GROW</span>
+          <span className="caps"><span className="hero-live-dot"/> LESS CHAOS. MORE LIGHTBULB MOMENTS.</span>
           <h2>
-            Small steps today.
+            Big ideas.
             <br />
-            <em>Brighter possibilities tomorrow.</em>
+            <em>Small, brilliant steps.</em>
           </h2>
           <p>
             Keep your studies in sync, your deadlines in sight,
@@ -84,12 +85,18 @@ export function Dashboard() {
             Let’s make progress <ArrowRight size={16} />
           </button>
         </div>
-        <StudyIllustration />
+        <LearningOrbit semester={user.semester}/>
         <div className="banner-tag">
           <span />
           One day at a time
         </div>
       </section>
+      {(!subjects.length || !logs.length) && <section className="start-path" aria-label="Getting started">
+        <div><span className="eyebrow">A GOOD PLACE TO START</span><h2>Make this space yours.</h2></div>
+        <button onClick={()=>navigate('/study')}><span>{subjects.length?'✓':'01'}</span><div>Add your subjects<small>Build your learning map</small></div><ArrowUpRight size={17}/></button>
+        <button onClick={()=>setModal('log')}><span>{logs.length?'✓':'02'}</span><div>Log a little progress<small>Even 15 minutes counts</small></div><ArrowUpRight size={17}/></button>
+        <button onClick={()=>navigate('/assistant')}><span>03</span><div>Find your next aha<small>Ask your study companion</small></div><ArrowUpRight size={17}/></button>
+      </section>}
       <div className="stat-grid">
         {[
           [

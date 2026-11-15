@@ -60,6 +60,8 @@ import { Auth } from "./pages/Auth.jsx";
 import { Admin } from "./pages/Admin.jsx";
 import "./styles.css";
 import "./professional.css";
+import "./motion-design.css";
+import {MotionScene} from "./components/MotionScene.jsx";
 
 function App() {
   const location = useLocation();
@@ -175,7 +177,14 @@ function App() {
       setNetwork("live");
       sync();
     });
-    stream.addEventListener("update", sync);
+    let lastAlert=0;
+    stream.addEventListener("update", () => {
+      sync();
+      if(document.hidden && localStorage.getItem('acadly-browser-alerts')==='on' && 'Notification' in window && Notification.permission==='granted' && Date.now()-lastAlert>60000){
+        lastAlert=Date.now();
+        try{new Notification('Acadly',{body:'Your workspace has new updates. Open Acadly to catch up.',tag:'acadly-workspace'});}catch{}
+      }
+    });
     stream.onerror = () =>
       setNetwork(navigator.onLine ? "reconnecting" : "offline");
     const offline = () => setNetwork("offline"),
@@ -522,6 +531,7 @@ function App() {
 }
 createRoot(document.getElementById("root")).render(
   <BrowserRouter>
+    <MotionScene />
     <App />
   </BrowserRouter>,
 );

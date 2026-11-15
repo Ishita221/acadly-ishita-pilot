@@ -14,26 +14,27 @@ export function AccountAction({ kind }) {
     [error, setError] = useState(""),
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
+  const [recovery,setRecovery]=useState(kind==='forgot-password'),[code,setCode]=useState('');
   const forgot = kind === "forgot-password",
     reset = kind === "reset-password";
   const submit = async (e) => {
     e.preventDefault();
     setError("");
-    if (reset && password !== confirmation) {
+    if ((reset || recovery) && password !== confirmation) {
       setError("Passwords do not match.");
       return;
     }
     setBusy(true);
     try {
-      const payload = forgot
+      const payload = recovery ? {email,code:code.trim(),password} : forgot
         ? { email }
         : reset
           ? { token: search.get("token") || "", password }
           : { token: search.get("token") || "" };
-      const r = await api.post("/auth/" + kind, payload);
+      const r = await api.post("/auth/" + (recovery?'recover-password':kind), payload);
       setPassword("");
       setConfirmation("");
-      if (forgot) setMessage(r.data.message);
+      if (forgot&&!recovery) setMessage(r.data.message);
       else {
         notify(r.data.message);
         navigate("/login", { replace: true });
@@ -63,12 +64,13 @@ export function AccountAction({ kind }) {
         </h1>
         <p>
           {forgot
-            ? "Enter your email to request a password reset link."
+            ? recovery ? "Enter your email, saved recovery code, and a new password." : "Use your saved recovery code or request an email reset link."
             : reset
               ? "Choose a strong password with at least 10 characters."
               : "Confirming your address helps protect accounts and the shared AI allowance."}
         </p>
-        {forgot&&service?.pilot&&!service.emailConfigured&&<div className="info-banner"><p>Password recovery is currently unavailable. Contact the site owner for help.</p></div>}
+        {forgot&&<div className="tabs"><button type="button" onClick={()=>{setRecovery(true);setError('');setMessage('');}}>Use recovery code</button>{service?.emailConfigured&&<button type="button" onClick={()=>setRecovery(false)}>Use email link</button>}</div>}
+        {forgot&&!recovery&&!service?.emailConfigured&&<p>Choose “Use recovery code” above. You can generate a code in Settings while signed in.</p>}
         <form onSubmit={submit}>
           {forgot && (
             <Field
@@ -80,7 +82,8 @@ export function AccountAction({ kind }) {
               onChange={(e) => setEmail(e.target.value)}
             />
           )}
-          {reset && (
+          {recovery&&<Field label="Saved recovery code" required value={code} autoComplete="off" minLength={64} maxLength={64} onChange={e=>setCode(e.target.value)}/>}
+          {(reset || recovery) && (
             <>
               <Field
                 label="New password"
@@ -114,10 +117,10 @@ export function AccountAction({ kind }) {
               <p>{message}</p>
             </div>
           )}
-          <button className="primary full-width" disabled={busy}>
+          <button className="primary full-width" disabled={busy||(forgot&&!recovery&&!service?.emailConfigured)}>
             {busy ? <LoaderCircle className="spin" size={16} /> : null}
             {forgot
-              ? "Send reset link"
+              ? recovery ? "Reset with recovery code" : "Send reset link"
               : reset
                 ? "Update password"
                 : "Verify my email"}

@@ -16,6 +16,7 @@ export const publicUser = (u) => {
     "verificationExpires",
     "resetTokenHash",
     "resetExpires",
+    "recoveryCodeHash",
   ])
     delete o[key];
   return o;

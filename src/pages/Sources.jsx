@@ -47,6 +47,9 @@ export function Sources() {
         sourceUrl: form.sourceUrl,
         university: "AKTU",
         courses: form.course ? [form.course] : [],
+        branches:form.branch?.trim()?[form.branch.trim()]:[],
+        academicYears:form.year?[Number(form.year)]:[],
+        semesters:form.semester?[Number(form.semester)]:[],
       });
       setForm({ title: "", content: "", sourceUrl: "", course: "" });
       setOpen(false);
@@ -72,6 +75,13 @@ export function Sources() {
           </button>
         )}
       </PageHeading>
+      <section className="panel" style={{padding:24,marginBottom:20}}>
+        <span className="eyebrow">AKTU ACADEMIC LIBRARY</span>
+        <h2>Your course. Your semester.</h2>
+        <p>{user.course} · {user.branch} · Year {user.academicYear} · Semester {user.semester}</p>
+        <p>Approved documents below match your saved profile. For the complete syllabus, choose the applicable course, branch and admission session on the university website.</p>
+        <a className="text-link" href="https://aktu.ac.in/" target="_blank" rel="noreferrer">Open official AKTU website <ExternalLink size={14}/></a>
+      </section>
       <div className="info-banner">
         <BookMarked size={20} />
         <p>
@@ -125,6 +135,11 @@ export function Sources() {
                 placeholder="Paste the relevant document text after checking it against the original source. Do not invent syllabus content or dates."
               />
             </Field>
+            <div className="form-grid">
+              <Field label="Branch (blank means all)" value={form.branch||''} maxLength={100} onChange={e=>setForm({...form,branch:e.target.value})}/>
+              <Field label="Year of study (blank means all)" type="number" min={1} max={6} value={form.year||''} onChange={e=>setForm({...form,year:e.target.value})}/>
+              <Field label="Semester (blank means all)" type="number" min={1} max={12} value={form.semester||''} onChange={e=>setForm({...form,semester:e.target.value})}/>
+            </div>
             <button className="primary" disabled={busy}>
               {busy ? "Saving…" : "Approve and save source"}
             </button>

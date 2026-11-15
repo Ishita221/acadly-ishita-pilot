@@ -139,6 +139,16 @@ GitHub Actions configuration runs the build, integration tests and production-de
 
 ## Free pilot limits
 
+### Free UX and account improvements
+
+The interface includes a layered plum dashboard, a floating learning illustration, ambient scroll parallax, scroll reveals, responsive onboarding steps, and reduced-motion support. Settings provides an authenticated streaming personal-data export and optional desktop alerts while the application remains open. Desktop alerts are not background Web Push.
+
+Students can generate a one-use recovery code after confirming their current password. Only its hash is stored. Replacing a code invalidates the old code, and password recovery consumes it atomically and revokes existing sessions. Save the code privately; it is not retrievable later. This provides recovery without requiring an email sender. Email verification still needs a configured mail provider.
+
+`MONITOR_URL=https://your-app.example npm run monitor` performs a read-only health/latency check and exits nonzero on failure. Run it from an operator-controlled monitoring system. This CLI is not an activated external uptime-alert service. Personal exports are not a replacement for consistent full-database backups or restore drills.
+
+Academic sources can be scoped to AKTU course, exact branch name, year of study and semester. This supports all profiles without claiming that every AKTU syllabus has already been verified or imported.
+
 The official AKTU server currently times out when contacted from Render Singapore. On an empty feed, the app can load 100 actual circular records packaged in `server/data/aktu-snapshot.json`, fetched directly from the permitted official source on November 14, 2026. The notification screen explicitly shows the snapshot fetch time and identifies it as a dated copy, not live synchronization. Failed source requests retry after five minutes while the service is awake. A successful live import supersedes this fallback; reviewed notices are preserved. Update the snapshot through the official adapter when needed, never by inventing notices or publication dates.
 
 The owner selected a limited free pilot. `PILOT_MODE=true` makes the testing status explicit in the interface. Email verification and delivery of password-recovery messages are optional during this pilot; email addresses are not treated as verified identity. AI still requires a signed-in account and is rate-limited, with a small fixed pilot enrollment cap. For a public production rollout, disable pilot mode and configure verification/recovery email delivery.

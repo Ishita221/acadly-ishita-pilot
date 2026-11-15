@@ -10,6 +10,7 @@ const userSchema = new Schema(
     verificationExpires: { type: Date, select: false },
     resetTokenHash: { type: String, select: false },
     resetExpires: { type: Date, select: false },
+    recoveryCodeHash: {type:String,select:false},
     university: { type: String, default: "AKTU" },
     course: String,
     branch: String,

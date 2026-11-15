@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import {exportRoutes} from './export-routes.js';
 import { accountRoutes } from "./account-routes.js";
 import { sendAccountEmail } from "./services/email.js";
 import { learningRoutes } from "./learning-routes.js";
@@ -208,6 +209,7 @@ export function createApp({
     });
   });
   app.get("/api/me", auth, (req, res) => res.json(publicUser(req.user)));
+  app.use('/api',exportRoutes());
   app.put("/api/me", auth, validate(profileSchema), async (req, res) => {
     Object.assign(req.user, req.body);
     await req.user.save();
