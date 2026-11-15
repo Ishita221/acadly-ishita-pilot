@@ -68,7 +68,7 @@ export function AccountAction({ kind }) {
               ? "Choose a strong password with at least 10 characters."
               : "Confirming your address helps protect accounts and the shared AI allowance."}
         </p>
-        {forgot&&service?.pilot&&!service.emailConfigured&&<div className="info-banner"><p>Email recovery is not connected on this pilot yet. Contact the site owner for help. No reset email can be sent until email delivery is configured.</p></div>}
+        {forgot&&service?.pilot&&!service.emailConfigured&&<div className="info-banner"><p>Password recovery is currently unavailable. Contact the site owner for help.</p></div>}
         <form onSubmit={submit}>
           {forgot && (
             <Field

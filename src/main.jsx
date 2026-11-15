@@ -437,7 +437,6 @@ function App() {
                     </div>
                   </header>
                   <main>
-                    {service?.pilot&&<div className="pilot-banner"><strong>Limited free pilot</strong><span>Enrollment and AI use are capped. {service.emailConfigured?"":"Email verification and password recovery delivery are not connected yet."}</span></div>}
                     <Routes>
                       <Route index element={<Dashboard />} />
                       <Route path="notifications" element={<Notifications />} />

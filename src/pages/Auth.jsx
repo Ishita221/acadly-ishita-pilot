@@ -95,7 +95,6 @@ export function Auth({ register = false }) {
               ? "Let’s make a little space for your academic life."
               : "Your next little step starts here."}
           </p>
-          {service?.pilot&&<div className="info-banner"><p>This is a limited free pilot, with capped enrollment and AI use. {!service.emailConfigured?"Email verification and password recovery delivery are pending. Keep your password safe; avoid relying on the pilot for critical records.":""}</p></div>}
           <form onSubmit={submit}>
             {register && <AcademicFields values={values} set={set} />}
             <Field

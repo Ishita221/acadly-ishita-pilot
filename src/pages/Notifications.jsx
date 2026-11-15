@@ -110,10 +110,10 @@ export function Notifications() {
                     ) +
                     ". "
                   : sourceStatus.cachedAt
-                    ? "Showing a verified official-source snapshot fetched on " + new Date(sourceStatus.cachedAt).toLocaleString("en-IN") + ". This is a dated copy, not live synchronization. "
+                    ? "Official-source copy saved on " + new Date(sourceStatus.cachedAt).toLocaleString("en-IN") + ". "
                     : "Waiting for the first import. ") +
                 (sourceStatus.status === "unavailable"
-                  ? "The source is temporarily unavailable; showing previously imported notices. "
+                  ? "Latest source check unavailable. Displaying saved notices. "
                   : "")
               : "Automatic AKTU synchronization is not enabled. "}
             Always verify complete requirements on the{" "}

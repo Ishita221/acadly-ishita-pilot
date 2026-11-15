@@ -12,12 +12,12 @@ export function SettingsPage() {
         title="A workspace that fits you."
         description="Keep your details up to date for a more relevant academic experience."
       />
-      {!demo && !user.emailVerified && (
+      {!demo && service?.emailConfigured && !user.emailVerified && (
         <div className="info-banner">
           <div>
             <strong>Verify your email</strong>
             <p>
-              {service?.pilot?"This pilot does not yet verify email addresses. Public rollout will require verification.":"Email verification is required for the AI allowance on the public deployment."}
+              Confirm your email address to help protect your account.
             </p>
             <button
               className="text-link"
